@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import UserNotifications
+import Darwin
 
 // 透明浮窗共用一个内容表面，避免独立边框残留。@author GloryScience
 final class FloatingPanel: NSPanel {
@@ -83,6 +84,9 @@ final class FloatingPanel: NSPanel {
     var grace=Date.distantPast
     var testMode=false
     var heldMenu: NSMenu?
+    var performanceMouse: NSPoint?
+    var panelPositionCalls=0
+    var performanceResults=[[String:Any]]()
     func configure(_ window: NSPanel) {
         window.isOpaque=false;window.backgroundColor = .clear;window.hasShadow=true
         window.level = .floating;window.hidesOnDeactivate=false;window.isReleasedWhenClosed=false
@@ -103,11 +107,11 @@ final class FloatingPanel: NSPanel {
         status=NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
         status.button?.image=NSImage(systemSymbolName:"arrow.clockwise.circle",accessibilityDescription:"Reset Watch")
         status.button?.toolTip="Reset Watch";status.menu=statusMenu()
-        testMode=CommandLine.arguments.contains("--render")
-        if testMode { renderFixtures();return }
+        testMode=CommandLine.arguments.contains("--render") || CommandLine.arguments.contains("--performance")
+        if testMode { if CommandLine.arguments.contains("--performance") { performanceFixtures() } else { renderFixtures() };return }
         UNUserNotificationCenter.current().delegate=self
         UNUserNotificationCenter.current().requestAuthorization(options:[.alert,.sound]) { _,_ in }
-        timer=Timer.scheduledTimer(withTimeInterval:0.06,repeats:true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
+        timer=Timer.scheduledTimer(withTimeInterval:0.1,repeats:true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
         model.refresh(manual:false)
     }
     func screen() -> NSRect {
@@ -121,12 +125,14 @@ final class FloatingPanel: NSPanel {
         if edge==2 { point.y=area.minY }
         point.x=max(area.minX,min(point.x,area.maxX-size.width))
         point.y=max(area.minY,min(point.y,area.maxY-size.height))
-        badge.setFrame(NSRect(origin:point,size:size),display:true)
+        let target=NSRect(origin:point,size:size)
+        if badge.frame != target { badge.setFrame(target,display:true) }
         badgeView.needsDisplay=true
         if status != nil { status.menu=statusMenu() }
         if panel.isVisible { positionPanel() }
     }
     func positionPanel() {
+        panelPositionCalls += 1
         let area=screen()
         let width: CGFloat=min(model.theme==1 ? 700 : model.theme==2 ? 570 : 510,area.width-16)
         let height: CGFloat=min(600,area.height-16)
@@ -134,7 +140,8 @@ final class FloatingPanel: NSPanel {
         var y=badge.frame.maxY+8
         if y+height>area.maxY { y=badge.frame.minY-height-8 }
         y=max(area.minY+8,min(y,area.maxY-height-8))
-        panel.setFrame(NSRect(x:x,y:y,width:width,height:height),display:true)
+        let target=NSRect(x:x,y:y,width:width,height:height)
+        if panel.frame != target { panel.setFrame(target,display:true) }
     }
     func expand() {
         if tucked { tucked=false;appearance() }
@@ -158,11 +165,14 @@ final class FloatingPanel: NSPanel {
     }
     func tick() {
         model.feedback.visible=panel.isVisible
-        if Int(model.now.timeIntervalSince1970) != Int(Date().timeIntervalSince1970) { model.now=Date() }
+        if panel.isVisible && Int(model.now.timeIntervalSince1970/60) != Int(Date().timeIntervalSince1970/60) { model.now=Date() }
         if Date()>=model.nextRefresh && !model.busy { model.refresh(manual:false) }
         guard !menuOpen,!badgeView.dragged else { leaveSince=nil;return }
-        let mouse=NSEvent.mouseLocation
-        if badge.isVisible && badge.frame.contains(mouse) { showPanel();return }
+        let mouse=performanceMouse ?? NSEvent.mouseLocation
+        if badge.isVisible && badge.frame.contains(mouse) {
+            if !panel.isVisible { showPanel() } else { leaveSince=nil }
+            return
+        }
         let bridge=badge.frame.insetBy(dx:-8,dy:-8).intersection(panel.frame.insetBy(dx:-8,dy:-8))
         if panel.isVisible && (panel.frame.contains(mouse)||bridge.contains(mouse)) { leaveSince=nil;return }
         guard Date()>grace else { return }
@@ -242,6 +252,57 @@ final class FloatingPanel: NSPanel {
     nonisolated func userNotificationCenter(_ center:UNUserNotificationCenter,willPresent notification:UNNotification,withCompletionHandler completionHandler:@escaping(UNNotificationPresentationOptions)->Void) { completionHandler([.banner,.sound]) }
     nonisolated func userNotificationCenter(_ center:UNUserNotificationCenter,didReceive response:UNNotificationResponse,withCompletionHandler completionHandler:@escaping()->Void) {
         Task { @MainActor in self.showFromMenu();completionHandler() }
+    }
+    // 真实进程 CPU 基准，使用夹具隔离网络并验证稳定悬停不再重排窗口。
+    func performanceFixtures() {
+        let args=CommandLine.arguments
+        let at=args.firstIndex(of:"--performance")!
+        let report=URL(fileURLWithPath:args[at+1])
+        let folder=URL(fileURLWithPath:args[at+2])
+        do {
+            model.snapshot=try Snapshot.parse(Data(contentsOf:folder.appendingPathComponent("forecast.json")),Data(contentsOf:folder.appendingPathComponent("timeline.json")),Data(contentsOf:folder.appendingPathComponent("feed.json")))
+            model.nextRefresh = .distantFuture
+            edge=0
+            timer=Timer.scheduledTimer(withTimeInterval:0.1,repeats:true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
+            performancePhase(0,report)
+        } catch { print(error);exit(1) }
+    }
+    func performancePhase(_ index:Int,_ report:URL) {
+        let names=["idle","announcements","calendar","hover","refresh"]
+        if index==names.count {
+            do {
+                try JSONSerialization.data(withJSONObject:performanceResults,options:[.prettyPrinted,.sortedKeys]).write(to:report)
+                print("PASS CPU and stable-window regression checks")
+                NSApp.terminate(nil)
+            } catch { exit(1) }
+            return
+        }
+        model.busy=false
+        model.trends=index>=2
+        if index==0 {
+            panel.orderOut(nil);performanceMouse=NSPoint(x:-10000,y:-10000)
+        } else {
+            showPanel()
+            performanceMouse=index==3 ? NSPoint(x:badge.frame.midX,y:badge.frame.midY) : NSPoint(x:panel.frame.midX,y:panel.frame.midY)
+        }
+        if index==4 { model.busy=true }
+        DispatchQueue.main.asyncAfter(deadline:.now()+1.5) {
+            let cpuStart=Double(clock())/Double(CLOCKS_PER_SEC)
+            let wallStart=ProcessInfo.processInfo.systemUptime
+            let calls=self.panelPositionCalls
+            let calendarBuilds=self.model.calendarRebuilds
+            DispatchQueue.main.asyncAfter(deadline:.now()+4) {
+                let elapsed=ProcessInfo.processInfo.systemUptime-wallStart
+                let cpu=100*(Double(clock())/Double(CLOCKS_PER_SEC)-cpuStart)/elapsed
+                let placements=self.panelPositionCalls-calls
+                let calendarChanges=self.model.calendarRebuilds-calendarBuilds
+                print(String(format:"CPU %@ %.2f%% windowPlacements=%d calendarRebuilds=%d",names[index],cpu,placements,calendarChanges))
+                self.performanceResults.append(["mode":names[index],"cpuPercent":cpu,"windowPlacements":placements,"calendarRebuilds":calendarChanges,"elapsedSeconds":elapsed])
+                precondition(placements==0 && calendarChanges==0,"idle UI must not relayout or reparse timestamps")
+                precondition(cpu < (index==4 ? 50 : 35),"excessive steady-state CPU")
+                self.performancePhase(index+1,report)
+            }
+        }
     }
     func renderFixtures() {
         let args=CommandLine.arguments

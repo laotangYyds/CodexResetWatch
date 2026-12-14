@@ -62,11 +62,13 @@ struct RefreshControl: View {
 
 // 主线程状态与公开数据同步。@author GloryScience
 @MainActor final class Model: ObservableObject {
-    @Published var snapshot: Snapshot?
+    @Published var snapshot: Snapshot? { didSet { rebuildCalendar() } }
+    @Published private(set) var dayEvents = [Date: Int]()
+    private(set) var calendarRebuilds = 0
     @Published var ledger = Ledger()
     @Published var english = UserDefaults.standard.bool(forKey: "english")
     @Published var theme = UserDefaults.standard.integer(forKey: "theme")
-    @Published var offset = UserDefaults.standard.object(forKey: "offset") as? Int ?? 480
+    @Published var offset = UserDefaults.standard.object(forKey: "offset") as? Int ?? 480 { didSet { rebuildCalendar() } }
     @Published var trends = false
     @Published var busy = false { didSet { feedback.request(busy) } }
     let feedback = RefreshFeedback()
@@ -88,6 +90,21 @@ struct RefreshControl: View {
         }
         if let data = try? Data(contentsOf: folder.appendingPathComponent("ledger.json")),
            let saved = try? JSONDecoder().decode(Ledger.self, from: data) { ledger = saved }
+        rebuildCalendar()
+    }
+    // 日历只在数据或时区变化时归一化，绘图阶段按日期直接查表。
+    func rebuildCalendar() {
+        calendarRebuilds += 1
+        var calendar=Calendar(identifier:.gregorian)
+        calendar.timeZone=TimeZone(secondsFromGMT:offset*60) ?? .gmt
+        var values=[Date:Int]()
+        for e in snapshot?.events ?? [] where !e.preview {
+            if let stamp=date(!e.effective.isEmpty ? e.effective : !e.observed.isEmpty ? e.observed : e.at) {
+                let day=calendar.startOfDay(for:stamp)
+                values[day,default:0] |= e.banked ? 2 : 1
+            }
+        }
+        dayEvents=values
     }
     func t(_ cn: String, _ en: String) -> String { english ? en : cn }
     func savePreferences() {
@@ -148,7 +165,7 @@ struct RefreshControl: View {
             for name in ["forecast", "timeline", "feed"] {
                 var request = URLRequest(url: URL(string: "https://codex-reset.com/api/" + name)!)
                 request.timeoutInterval = 20
-                request.setValue("ResetWatch/1.2.2 (macOS; https://github.com/laotangYyds/CodexResetWatch)", forHTTPHeaderField: "User-Agent")
+                request.setValue("ResetWatch/1.0.0 (macOS; https://github.com/laotangYyds/CodexResetWatch)", forHTTPHeaderField: "User-Agent")
                 do {
                     let (data, response) = try await URLSession.shared.data(for: request)
                     guard (response as? HTTPURLResponse)?.statusCode == 200,
@@ -356,13 +373,7 @@ struct PanelContent: View {
     }
     var cal: Calendar { var c=Calendar(identifier: .gregorian);c.timeZone=TimeZone(secondsFromGMT: m.offset*60)!;return c }
     func calendarDay(_ index: Int) -> Date { cal.date(byAdding: .day,value: index-181,to: cal.startOfDay(for: m.now))! }
-    func dayMask(_ day: Date) -> Int {
-        var result=0
-        for e in m.snapshot?.events ?? [] where !e.preview {
-            if let d=date(!e.effective.isEmpty ? e.effective : !e.observed.isEmpty ? e.observed : e.at),cal.isDate(d,inSameDayAs: day) { result |= e.banked ? 2 : 1 }
-        }
-        return result
-    }
+    func dayMask(_ day: Date) -> Int { m.dayEvents[cal.startOfDay(for:day)] ?? 0 }
     func dayLabel(_ d: Date) -> String { let f=DateFormatter();f.timeZone=cal.timeZone;f.dateFormat="yyyy-MM-dd";return f.string(from:d) }
 }
 func open(_ text: String) { if let url=safeURL(text) { NSWorkspace.shared.open(url) } }

@@ -23,11 +23,18 @@ jobs:
           import subprocess
           subprocess.run([".work/macos/Reset Watch.app/Contents/MacOS/ResetWatch", "--render", ".work/macos/previews", "tests/fixtures"], check=True, timeout=60)
           PY
+      - name: Measure steady-state CPU
+        run: |
+          python3 - <<'PYCPU'
+          import subprocess
+          subprocess.run([".work/macos/Reset Watch.app/Contents/MacOS/ResetWatch", "--performance", ".work/macos/performance.json", "tests/fixtures"], check=True, timeout=90)
+          PYCPU
       - uses: actions/upload-artifact@v4
         with:
           name: ResetWatch-macOS
           path: |
-            .work/macos/ResetWatch-1.2.2-macos-universal.zip
+            .work/macos/ResetWatch-1.0.0-macos-universal.zip
             .work/macos/SHA256SUMS-macOS.txt
             .work/macos/previews/
+            .work/macos/performance.json
           retention-days: 14
