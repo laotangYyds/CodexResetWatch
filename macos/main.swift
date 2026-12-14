@@ -157,7 +157,7 @@ final class FloatingPanel: NSPanel {
         UserDefaults.standard.set(Double(badge.frame.minY),forKey:"widgetY")
     }
     func tick() {
-        model.now=Date()
+        if Int(model.now.timeIntervalSince1970) != Int(Date().timeIntervalSince1970) { model.now=Date() }
         if Date()>=model.nextRefresh && !model.busy { model.refresh() }
         guard !menuOpen,!badgeView.dragged else { leaveSince=nil;return }
         let mouse=NSEvent.mouseLocation
@@ -283,9 +283,11 @@ if CommandLine.arguments.contains("--self-test") {
         print("PASS macOS parser, confirmation merge, URL allowlist, baseline and deduplication")
     } catch { print(error);exit(1) }
 } else {
+    MainActor.assumeIsolated {
     let app=NSApplication.shared
     app.setActivationPolicy(.accessory)
     let controller=Controller()
     app.delegate=controller
     app.run()
+    }
 }
