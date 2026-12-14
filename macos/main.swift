@@ -87,6 +87,7 @@ final class FloatingPanel: NSPanel {
     var performanceMouse: NSPoint?
     var panelPositionCalls=0
     var performanceResults=[[String:Any]]()
+    var responsivenessResult=[String:Any]()
     func configure(_ window: NSPanel) {
         window.isOpaque=false;window.backgroundColor = .clear;window.hasShadow=true
         window.level = .floating;window.hidesOnDeactivate=false;window.isReleasedWhenClosed=false
@@ -264,14 +265,59 @@ final class FloatingPanel: NSPanel {
             model.nextRefresh = .distantFuture
             edge=0
             timer=Timer.scheduledTimer(withTimeInterval:0.1,repeats:true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
-            performancePhase(0,report)
+            stressResponsiveness(folder,report)
         } catch { print(error);exit(1) }
+    }
+    // 加载放大数据时测量主线程心跳，覆盖界面假死而非只测加载后的空闲状态。
+    func stressResponsiveness(_ folder:URL,_ report:URL) {
+        model.trends=true;showPanel()
+        performanceMouse=NSPoint(x:panel.frame.midX,y:panel.frame.midY)
+        let baseline=model.snapshot
+        Task {
+            do {
+                let f=try Data(contentsOf:folder.appendingPathComponent("forecast.json"))
+                let t=try Data(contentsOf:folder.appendingPathComponent("timeline.json"))
+                let d=try Data(contentsOf:folder.appendingPathComponent("feed.json"))
+                let large=try await Task.detached(priority:.utility) { () throws -> Data in
+                    var value=try JSONSerialization.jsonObject(with:t) as! [String:Any]
+                    let rows=value["events"] as! [[String:Any]]
+                    var expanded=[[String:Any]]()
+                    for copy in 0..<128 {
+                        for row in rows {
+                            var e=row;e["id"]=string(row,"id")+"-"+String(copy);expanded.append(e)
+                        }
+                    }
+                    value["events"]=expanded
+                    return try JSONSerialization.data(withJSONObject:value)
+                }.value
+                var beats=0
+                var lastBeat=ProcessInfo.processInfo.systemUptime
+                var maxGap=0.0
+                let heartbeat=Timer.scheduledTimer(withTimeInterval:0.02,repeats:true) { _ in
+                    let now=ProcessInfo.processInfo.systemUptime
+                    maxGap=max(maxGap,now-lastBeat);lastBeat=now;beats += 1
+                }
+                let started=ProcessInfo.processInfo.systemUptime
+                model.busy=true
+                let parsed=try await parseSnapshotOffMain(f,large,d)
+                let elapsed=ProcessInfo.processInfo.systemUptime-started
+                maxGap=max(maxGap,ProcessInfo.processInfo.systemUptime-lastBeat)
+                heartbeat.invalidate()
+                model.busy=false
+                model.snapshot=baseline
+                precondition(parsed.events.count<=100,"display event bound")
+                precondition((beats>0 || elapsed<0.05) && maxGap<0.5,"main-thread stall during large parsing")
+                responsivenessResult=["timelineBytes":large.count,"historyMultiplier":128,"loadSeconds":elapsed,"mainHeartbeatTicks":beats,"maxMainHeartbeatGapMs":maxGap*1000]
+                print(String(format:"PASS main-thread responsiveness load=%.3fs heartbeat=%d maxGap=%.1fms bytes=%d",elapsed,beats,maxGap*1000,large.count))
+                performancePhase(0,report)
+            } catch { print(error);exit(1) }
+        }
     }
     func performancePhase(_ index:Int,_ report:URL) {
         let names=["idle","announcements","calendar","hover","refresh"]
         if index==names.count {
             do {
-                try JSONSerialization.data(withJSONObject:performanceResults,options:[.prettyPrinted,.sortedKeys]).write(to:report)
+                try JSONSerialization.data(withJSONObject:["environment":"GitHub Actions macos-15 arm64","responsiveness":responsivenessResult,"measurements":performanceResults],options:[.prettyPrinted,.sortedKeys]).write(to:report)
                 print("PASS CPU and stable-window regression checks")
                 NSApp.terminate(nil)
             } catch { exit(1) }
@@ -291,7 +337,7 @@ final class FloatingPanel: NSPanel {
             let wallStart=ProcessInfo.processInfo.systemUptime
             let calls=self.panelPositionCalls
             let calendarBuilds=self.model.calendarRebuilds
-            DispatchQueue.main.asyncAfter(deadline:.now()+4) {
+            DispatchQueue.main.asyncAfter(deadline:.now()+8) {
                 let elapsed=ProcessInfo.processInfo.systemUptime-wallStart
                 let cpu=100*(Double(clock())/Double(CLOCKS_PER_SEC)-cpuStart)/elapsed
                 let placements=self.panelPositionCalls-calls

@@ -1,7 +1,7 @@
 import Foundation
 
 // 公共接口快照与事件归一化。@author GloryScience
-struct ResetEvent: Codable, Identifiable {
+struct ResetEvent: Codable, Identifiable, Sendable {
     var id: String
     var stage: String
     var summary: String
@@ -24,17 +24,69 @@ struct ResetEvent: Codable, Identifiable {
 
 func string(_ d: [String: Any], _ key: String) -> String { d[key] as? String ?? "" }
 func object(_ d: [String: Any], _ key: String) -> [String: Any] { d[key] as? [String: Any] ?? [:] }
+// 日期格式器与解析结果按工作线程复用，避免排序和绘图反复创建格式器。@author GloryScience
+final class TimestampParser: NSObject {
+    let precise=ISO8601DateFormatter()
+    let regular=ISO8601DateFormatter()
+    let day=DateFormatter()
+    let cache=NSCache<NSString,NSDate>()
+    override init() {
+        super.init()
+        precise.formatOptions=[.withInternetDateTime,.withFractionalSeconds]
+        regular.formatOptions=[.withInternetDateTime]
+        day.locale=Locale(identifier:"en_US_POSIX")
+        day.timeZone=TimeZone(secondsFromGMT:0)
+        day.dateFormat="yyyy-MM-dd"
+        cache.countLimit=2048
+    }
+    func parse(_ text:String) -> Date? {
+        if let d=cache.object(forKey:text as NSString) { return d as Date }
+        guard let result=precise.date(from:text) ?? regular.date(from:text) ?? day.date(from:text) else { return nil }
+        cache.setObject(result as NSDate,forKey:text as NSString)
+        return result
+    }
+}
 func date(_ text: String) -> Date? {
-    let f = ISO8601DateFormatter()
-    f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    if let result = f.date(from: text) { return result }
-    f.formatOptions = [.withInternetDateTime]
-    if let result = f.date(from: text) { return result }
-    let day = DateFormatter()
-    day.locale = Locale(identifier: "en_US_POSIX")
-    day.timeZone = TimeZone(secondsFromGMT: 0)
-    day.dateFormat = "yyyy-MM-dd"
-    return day.date(from: text)
+    if text.isEmpty { return nil }
+    let key="ResetWatch.TimestampParser"
+    let parser:TimestampParser
+    if let existing=Thread.current.threadDictionary[key] as? TimestampParser { parser=existing }
+    else { parser=TimestampParser();Thread.current.threadDictionary[key]=parser }
+    return parser.parse(text)
+}
+
+// 同步阶段的 CPU 工作交给通用执行器，不继承界面的 MainActor。
+func parseSnapshotOffMain(_ f:Data,_ t:Data,_ d:Data) async throws -> Snapshot {
+    try await Task.detached(priority:.utility) { try Snapshot.parse(f,t,d) }.value
+}
+
+// 连接等待与资源传输均设定边界，三个接口并行处理。@author GloryScience
+private let publicSession:URLSession = {
+    let config=URLSessionConfiguration.ephemeral
+    config.timeoutIntervalForRequest=15
+    config.timeoutIntervalForResource=25
+    config.waitsForConnectivity=false
+    config.httpMaximumConnectionsPerHost=3
+    return URLSession(configuration:config)
+}()
+func fetchPublicData() async -> [String:Data] {
+    await withTaskGroup(of:(String,Data?).self) { group in
+        for name in ["forecast","timeline","feed"] {
+            group.addTask {
+                var request=URLRequest(url:URL(string:"https://codex-reset.com/api/"+name)!)
+                request.setValue("ResetWatch/1.0.0 (macOS; https://github.com/laotangYyds/CodexResetWatch)",forHTTPHeaderField:"User-Agent")
+                do {
+                    let (data,response)=try await publicSession.data(for:request)
+                    guard (response as? HTTPURLResponse)?.statusCode==200 else { return (name,nil) }
+                    let valid=await Task.detached(priority:.utility) { (try? JSONSerialization.jsonObject(with:data)) is [String:Any] }.value
+                    return (name,valid ? data : nil)
+                } catch { return (name,nil) }
+            }
+        }
+        var result=[String:Data]()
+        for await (key,data) in group { if let data=data { result[key]=data } }
+        return result
+    }
 }
 func safeURL(_ text: String) -> URL? {
     guard let u = URL(string: text), u.scheme == "https",
@@ -46,7 +98,7 @@ func plain(_ s: String) -> String {
         .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
-struct Snapshot: Codable {
+struct Snapshot: Codable, Sendable {
     var events: [ResetEvent]
     var last: String
     var odds24: Int

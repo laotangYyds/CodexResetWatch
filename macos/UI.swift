@@ -161,18 +161,7 @@ struct RefreshControl: View {
         error = ""
         Task {
             defer { busy = false; changed?() }
-            var raw = [String: Data]()
-            for name in ["forecast", "timeline", "feed"] {
-                var request = URLRequest(url: URL(string: "https://codex-reset.com/api/" + name)!)
-                request.timeoutInterval = 20
-                request.setValue("ResetWatch/1.0.0 (macOS; https://github.com/laotangYyds/CodexResetWatch)", forHTTPHeaderField: "User-Agent")
-                do {
-                    let (data, response) = try await URLSession.shared.data(for: request)
-                    guard (response as? HTTPURLResponse)?.statusCode == 200,
-                          (try JSONSerialization.jsonObject(with: data)) is [String: Any] else { throw URLError(.badServerResponse) }
-                    raw[name] = data
-                } catch { }
-            }
+            var raw = await fetchPublicData()
             partial = raw.count != 3
             let received = raw
             for name in ["forecast", "timeline", "feed"] where raw[name] == nil {
@@ -180,7 +169,7 @@ struct RefreshControl: View {
             }
             do {
                 guard !received.isEmpty, let f = raw["forecast"], let t = raw["timeline"], let d = raw["feed"] else { throw URLError(.notConnectedToInternet) }
-                let s = try Snapshot.parse(f, t, d)
+                let s = try await parseSnapshotOffMain(f, t, d)
                 snapshot = s
                 cached = false
                 let new = ledger.apply(s)
