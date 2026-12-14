@@ -439,7 +439,7 @@ namespace ResetWatch {
                 y=anchor.Top+(anchor.Height-height)/2;
                 if(alignLeft&&anchor.Right+Px(664)+gap<=area.Right)x=anchor.Right+gap;
                 else if(anchor.Left-Px(664)-gap>=area.Left){x=anchor.Left-width-gap;alignLeft=false;}
-                
+
             }
             x=Math.Max(area.Left,Math.Min(x,area.Right-width));y=Math.Max(area.Top,Math.Min(y,area.Bottom-height));
             var target=new Rectangle(x,y,width,height);if(Bounds!=target)Bounds=target;if(!changing)Arrange();
@@ -590,7 +590,7 @@ namespace ResetWatch {
             var p=Palette.For(displayTheme);var s=app.Current;int n=app.State.Unread.Count;
             string last=s==null?"—":Brand.Time(s.LastReset),ago=s==null?L.T("等待数据"):Data.Ago(s.LastReset);
             int v=s==null?-1:s.Odds24;string next=s==null?"—":Brand.Odds(s.Odds48);
-            
+
             // 原生圆角区域限定命中范围，抗锯齿轮廓直接绘制在面板内。
             var state=g.Save();g.ResetTransform();
             float radius=Px(24),inset=Math.Max(1f,dpiScale*.85f);
@@ -637,7 +637,7 @@ namespace ResetWatch {
                 Gauge(g,p,w-125,68,94,v);
             }
             Brand.Text(g,n>0?L.T("新公告  ")+n:L.T("近期公告"),left,top-19,15,n>0?p.Alert:p.Text,true);
-            
+
             }else DrawStats(g,p,s);
             Brand.Fill(g,p.Line,17,h-73,w-34,1,0.5f);
         }
@@ -745,7 +745,3 @@ namespace ResetWatch {
         protected override void Dispose(bool disposing){if(disposing&&!IsDisposed){Application.RemoveMessageFilter(this);zones.Dispose();tip.Dispose();var icon=Icon;Icon=null;if(icon!=null&&icon!=Icon)icon.Dispose();}base.Dispose(disposing);}
     }
 }
-
-
-
-

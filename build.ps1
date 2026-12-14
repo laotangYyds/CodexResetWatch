@@ -21,6 +21,3 @@ if (Test-Path -LiteralPath (Join-Path $project 'assets\app.ico')) { $iconArgumen
 if ($LASTEXITCODE -ne 0) { throw '程序构建失败' }
 Copy-Item -LiteralPath (Join-Path $project 'src\ResetWatch.exe.config') -Destination (Join-Path $dest 'ResetWatch.exe.config') -Force
 Get-Item -LiteralPath (Join-Path $dest 'ResetWatch.exe') | Select-Object FullName,Length,LastWriteTime
-
-
-

@@ -12,4 +12,3 @@ $shortcut.Description = '北京时间的 Codex 重置公告与桌面提醒'
 $shortcut.Save()
 Start-Process -FilePath $program -WorkingDirectory $project -WindowStyle Hidden
 Write-Output '已创建桌面快捷方式并启动桌面浮标。'
-
