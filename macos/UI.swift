@@ -1,6 +1,65 @@
 import AppKit
 import SwiftUI
 
+// 刷新反馈独立计时，短请求和限流点击也能看见旋转。@author GloryScience
+@MainActor final class RefreshFeedback: ObservableObject {
+    @Published var angle = 0.0
+    @Published var running = false
+    private var until = 0.0
+    private var requesting = false
+    private var timer: Timer?
+    var visible = true {
+        didSet { if visible != oldValue { update() } }
+    }
+    func pulse() {
+        until = ProcessInfo.processInfo.systemUptime + 0.8
+        update()
+    }
+    func request(_ value: Bool) {
+        requesting = value
+        update()
+    }
+    private func update() {
+        running = requesting || ProcessInfo.processInfo.systemUptime < until
+        if !running || !visible {
+            timer?.invalidate()
+            timer = nil
+            if !running { angle = 0 }
+            return
+        }
+        guard timer == nil else { return }
+        let next = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self = self else { return }
+                if !self.requesting && ProcessInfo.processInfo.systemUptime >= self.until {
+                    self.update()
+                } else { self.angle += 18 }
+            }
+        }
+        timer = next
+        RunLoop.main.add(next, forMode: .common)
+    }
+}
+
+// 保持刷新箭头本身旋转，按钮在请求中仍能响应点击反馈。@author GloryScience
+struct RefreshControl: View {
+    @ObservedObject var model: Model
+    @ObservedObject var feedback: RefreshFeedback
+    var body: some View {
+        Button { model.refresh() } label: {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: 22, weight: .medium))
+                .rotationEffect(.degrees(feedback.angle))
+                .animation(feedback.running ? .linear(duration: 1.0 / 30.0) : nil, value: feedback.angle)
+                .frame(width: 26, height: 26)
+        }
+        .buttonStyle(.plain)
+        .foregroundColor(feedback.running ? Theme(model.theme).accent : Theme(model.theme).ink)
+        .help(model.t(model.busy ? "正在刷新" : "刷新", model.busy ? "Refreshing" : "Refresh"))
+        .accessibilityLabel(model.t("刷新", "Refresh"))
+    }
+}
+
 // 主线程状态与公开数据同步。@author GloryScience
 @MainActor final class Model: ObservableObject {
     @Published var snapshot: Snapshot?
@@ -9,7 +68,8 @@ import SwiftUI
     @Published var theme = UserDefaults.standard.integer(forKey: "theme")
     @Published var offset = UserDefaults.standard.object(forKey: "offset") as? Int ?? 480
     @Published var trends = false
-    @Published var busy = false
+    @Published var busy = false { didSet { feedback.request(busy) } }
+    let feedback = RefreshFeedback()
     @Published var cached = false
     @Published var partial = false
     @Published var error = ""
@@ -75,7 +135,8 @@ import SwiftUI
         }
         return result
     }
-    func refresh() {
+    func refresh(manual: Bool = true) {
+        if manual { feedback.pulse() }
         guard !busy else { return }
         guard Date().timeIntervalSince(lastAttempt) >= 60 else { error = t("请一分钟后再试", "Retry in one minute"); return }
         lastAttempt = Date()
@@ -87,7 +148,7 @@ import SwiftUI
             for name in ["forecast", "timeline", "feed"] {
                 var request = URLRequest(url: URL(string: "https://codex-reset.com/api/" + name)!)
                 request.timeoutInterval = 20
-                request.setValue("ResetWatch/1.2.0 (macOS; https://github.com/laotangYyds/CodexResetWatch)", forHTTPHeaderField: "User-Agent")
+                request.setValue("ResetWatch/1.2.2 (macOS; https://github.com/laotangYyds/CodexResetWatch)", forHTTPHeaderField: "User-Agent")
                 do {
                     let (data, response) = try await URLSession.shared.data(for: request)
                     guard (response as? HTTPURLResponse)?.statusCode == 200,
@@ -184,10 +245,7 @@ struct PanelContent: View {
                 tool("checkmark.bubble", label("全部已读", "Mark all as read"), color: .green) { m.readAll() }
                 tool("globe", label("切换语言", "Switch language"), color: .purple) { m.english.toggle();m.savePreferences() }
                 Spacer()
-                Button { m.refresh() } label: {
-                    if m.busy { ProgressView().controlSize(.small).frame(width: 26,height: 26) }
-                    else { Image(systemName: "arrow.clockwise").font(.system(size: 22,weight: .medium)).frame(width: 26,height: 26) }
-                }.buttonStyle(.plain).disabled(m.busy).help(label("刷新", "Refresh"))
+                RefreshControl(model: m, feedback: m.feedback)
                 tool("gearshape.fill", label("设置", "Settings"), action: settings)
             }
             HStack {

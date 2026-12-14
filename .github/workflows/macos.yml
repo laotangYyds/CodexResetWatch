@@ -27,7 +27,7 @@ jobs:
         with:
           name: ResetWatch-macOS
           path: |
-            .work/macos/ResetWatch-1.2.0-macos-universal.zip
+            .work/macos/ResetWatch-1.2.2-macos-universal.zip
             .work/macos/SHA256SUMS-macOS.txt
             .work/macos/previews/
           retention-days: 14

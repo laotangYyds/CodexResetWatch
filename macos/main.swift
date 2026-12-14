@@ -108,7 +108,7 @@ final class FloatingPanel: NSPanel {
         UNUserNotificationCenter.current().delegate=self
         UNUserNotificationCenter.current().requestAuthorization(options:[.alert,.sound]) { _,_ in }
         timer=Timer.scheduledTimer(withTimeInterval:0.06,repeats:true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
-        model.refresh()
+        model.refresh(manual:false)
     }
     func screen() -> NSRect {
         NSScreen.screens.first(where:{$0.frame.intersects(badge.frame)})?.visibleFrame ?? NSScreen.main!.visibleFrame
@@ -157,8 +157,9 @@ final class FloatingPanel: NSPanel {
         UserDefaults.standard.set(Double(badge.frame.minY),forKey:"widgetY")
     }
     func tick() {
+        model.feedback.visible=panel.isVisible
         if Int(model.now.timeIntervalSince1970) != Int(Date().timeIntervalSince1970) { model.now=Date() }
-        if Date()>=model.nextRefresh && !model.busy { model.refresh() }
+        if Date()>=model.nextRefresh && !model.busy { model.refresh(manual:false) }
         guard !menuOpen,!badgeView.dragged else { leaveSince=nil;return }
         let mouse=NSEvent.mouseLocation
         if badge.isVisible && badge.frame.contains(mouse) { showPanel();return }
@@ -252,8 +253,45 @@ final class FloatingPanel: NSPanel {
             renderStep(0,out)
         } catch { print("Render failed",error);exit(1) }
     }
+    // 在真实 NSHostingView 中比较连续像素，并检查结束与长请求状态。
+    func feedbackFrame(_ out:URL,_ name:String) -> Data {
+        let view=panel.contentView!
+        view.layoutSubtreeIfNeeded()
+        let bitmap=view.bitmapImageRepForCachingDisplay(in:view.bounds)!
+        view.cacheDisplay(in:view.bounds,to:bitmap)
+        try! bitmap.representation(using:.png,properties:[:])!.write(to:out.appendingPathComponent(name+".png"))
+        return Data(bytes:bitmap.bitmapData!,count:bitmap.bytesPerRow*bitmap.pixelsHigh)
+    }
+    func testRefreshFeedback(_ out:URL) {
+        model.theme=1;appearance();showPanel()
+        model.feedback.visible=true
+        model.lastAttempt=Date()
+        model.refresh()
+        precondition(!model.busy && model.feedback.running,"cooldown click feedback")
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.1) {
+            let first=self.feedbackFrame(out,"refresh-0")
+            DispatchQueue.main.asyncAfter(deadline:.now()+0.15) {
+                let second=self.feedbackFrame(out,"refresh-1")
+                precondition(first != second,"native refresh frames must change")
+                DispatchQueue.main.asyncAfter(deadline:.now()+0.8) {
+                    precondition(!self.model.feedback.running && self.model.feedback.angle==0,"short feedback stops")
+                    self.model.busy=true
+                    DispatchQueue.main.asyncAfter(deadline:.now()+1.0) {
+                        precondition(self.model.feedback.running && self.model.feedback.angle>0,"long request keeps rotating")
+                        self.model.refresh()
+                        self.model.error="offline";self.model.busy=false
+                        DispatchQueue.main.asyncAfter(deadline:.now()+0.9) {
+                            precondition(!self.model.feedback.running && self.model.feedback.angle==0,"error and repeated click stop")
+                            print("PASS native refresh pixel frames, cooldown click, long request and error reset")
+                            NSApp.terminate(nil)
+                        }
+                    }
+                }
+            }
+        }
+    }
     func renderStep(_ i:Int,_ out:URL) {
-        if i==6 { print("PASS six native theme / language renders");NSApp.terminate(nil);return }
+        if i==6 { print("PASS six native theme / language renders");testRefreshFeedback(out);return }
         model.theme=i%3;model.english=i>=3;model.trends=false;appearance();showPanel()
         DispatchQueue.main.asyncAfter(deadline:.now()+1) {
             guard let view=self.panel.contentView else { exit(1) }
