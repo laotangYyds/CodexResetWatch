@@ -10,8 +10,8 @@
 
 | 平台 | 下载 |
 | --- | --- |
-| Windows 10 / 11 | [Windows 便携版](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.2.1/ResetWatch-1.2.1-windows-portable.zip) |
-| macOS 12+，Intel / Apple Silicon | [Mac 通用版](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.2.2/ResetWatch-1.2.2-macos-universal.zip) · [安装说明](macos/README.md) |
+| Windows 10 / 11 | [Windows 便携版](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.0.0/ResetWatch-1.0.0-windows-portable.zip) |
+| macOS 12+，Intel / Apple Silicon | [Mac 通用版](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.0.0/ResetWatch-1.0.0-macos-universal.zip) · [安装说明](macos/README.md) |
 
 从仓库 Releases 下载 Windows 便携包，解压到有写入权限的目录，双击 ResetWatch.exe。需要 Windows 10/11 与 .NET Framework 4.8。配置和缓存保存在程序旁的 data 文件夹，升级时保留该文件夹。
 

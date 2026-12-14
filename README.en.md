@@ -10,8 +10,8 @@ A lightweight Windows and macOS desktop widget for Codex reset announcements. Ho
 
 | Platform | Download |
 | --- | --- |
-| Windows 10 / 11 | [Windows portable](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.2.1/ResetWatch-1.2.1-windows-portable.zip) |
-| macOS 12+, Intel / Apple Silicon | [Mac universal](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.2.2/ResetWatch-1.2.2-macos-universal.zip) · [Installation](macos/README.en.md) |
+| Windows 10 / 11 | [Windows portable](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.0.0/ResetWatch-1.0.0-windows-portable.zip) |
+| macOS 12+, Intel / Apple Silicon | [Mac universal](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.0.0/ResetWatch-1.0.0-macos-universal.zip) · [Installation](macos/README.en.md) |
 
 Download the Windows portable ZIP from Releases, extract it to a writable folder and run ResetWatch.exe. Requires Windows 10/11 and .NET Framework 4.8. Keep the data folder when upgrading.
 
