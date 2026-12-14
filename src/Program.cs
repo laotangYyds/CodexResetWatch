@@ -361,6 +361,7 @@ namespace ResetWatch
         private void PersistState() { try { store.Save("watch-state.json", State); } catch { LastError = "提醒状态未保存，重新启动后可能重复提醒"; } }
         public async Task RefreshData(bool automatic)
         {
+            if(!automatic&&Details!=null)Details.RefreshFeedback();
             if (Busy || Quitting) return;
             if (DateTimeOffset.UtcNow - lastAttempt < TimeSpan.FromMinutes(1)) { if (!automatic) { LastError = "刚检查过，请一分钟后再试"; UpdateViews(); } return; }
             lastAttempt = DateTimeOffset.UtcNow; Busy = true; LastError = ""; UpdateViews();

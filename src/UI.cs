@@ -95,24 +95,39 @@ namespace ResetWatch {
         public ActionButton(string label,EventHandler action){
             Text=label;Click+=action;Cursor=Cursors.Hand;FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;
             Font=new Font("Microsoft YaHei UI",9.5f);DoubleBuffered=true;
-            spinTimer.Tick+=delegate{angle=(angle+12)%360;Invalidate();};
-            VisibleChanged+=delegate{if(spinning&&Visible)spinTimer.Start();else spinTimer.Stop();};
+            spinTimer.Tick+=delegate{
+                if(!Visible||!spinning&&System.Diagnostics.Stopwatch.GetTimestamp()>=feedbackUntil){StopSpin();return;}
+                angle=(angle+18)%360;
+                Invalidate();Update();
+            };
+            VisibleChanged+=delegate{if(Visible&&(spinning||System.Diagnostics.Stopwatch.GetTimestamp()<feedbackUntil))StartSpin();else StopSpin();};
         }
         public void Theme(Palette palette,bool selected){p=palette;active=selected;Invalidate();}
         public int Glyph;
         public bool Dimmed;
         readonly Timer spinTimer=new Timer{Interval=33};
-        bool spinning;
+        bool spinning,animating;
+        long feedbackUntil;
         float angle;
         public bool Spinning{
             get{return spinning;}
             set{
-                if(spinning==value)return;
                 spinning=value;
-                if(value&&Visible)spinTimer.Start();else spinTimer.Stop();
-                if(!value)angle=0;
-                Invalidate();
+                if(Visible&&(value||System.Diagnostics.Stopwatch.GetTimestamp()<feedbackUntil))StartSpin();
+                else StopSpin();
             }
+        }
+        // 点击立即反馈；短请求或刷新间隔限制也可看见一次旋转。
+        public void RefreshFeedback(){
+            feedbackUntil=System.Diagnostics.Stopwatch.GetTimestamp()+System.Diagnostics.Stopwatch.Frequency*8/10;
+            if(Visible)StartSpin();
+        }
+        void StartSpin(){
+            animating=true;spinTimer.Start();Invalidate();Update();
+        }
+        void StopSpin(){
+            animating=false;spinTimer.Stop();angle=0;Invalidate();
+            if(Visible)Update();
         }
         protected override void Dispose(bool disposing){
             if(disposing)spinTimer.Dispose();
@@ -155,7 +170,7 @@ namespace ResetWatch {
             var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent.BackColor);
             bool over=Enabled&&ClientRectangle.Contains(PointToClient(Cursor.Position));
             float k=Brand.Scale(this)*(Parent is DetailWindow?1.10f:1f);
-            var ink=!Enabled||Dimmed?p.Muted:spinning||active||over?p.Accent:p.Text;
+            var ink=!Enabled||Dimmed?p.Muted:animating||active||over?p.Accent:p.Text;
             var bounds=ClientRectangle;
             bool dock=Glyph>=1&&Glyph<=5||Glyph==9||Glyph==10;
             if(dock){
@@ -168,7 +183,7 @@ namespace ResetWatch {
                 if(over)Brand.Fill(g,Capture?p.Line:p.Soft,3*k,2*k,Width-6*k,Height-4*k,10*k);
                 var state=g.Save();float unit=k*1.08f;
                 g.TranslateTransform(Width/2-10*unit,Height/2-11*unit);g.ScaleTransform(unit,unit);
-                if(Glyph==2&&spinning){g.TranslateTransform(10,10);g.RotateTransform(angle);g.TranslateTransform(-10,-10);}
+                if(Glyph==2&&animating){g.TranslateTransform(10,10);g.RotateTransform(angle);g.TranslateTransform(-10,-10);}
                 DrawSymbol(g,ink);g.Restore(state);
                 if(active)Brand.Fill(g,p.Accent,Width/2-10*k,Height-3*k,20*k,2.5f*k,1.25f*k);
             }else{
@@ -579,6 +594,7 @@ namespace ResetWatch {
             string label=tip.GetToolTip(button);
             if(label.Length>0)tip.Show(label,button,new Point(button.Width/2,-Px(31)),6000);
         }
+        public void RefreshFeedback(){refresh.RefreshFeedback();}
         public void ScrollFirst(){rail.MoveTo(0);}
         public void UpdateData(){
             var s=app.Current;
