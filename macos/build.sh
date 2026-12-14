@@ -16,6 +16,7 @@ iconutil -c icns "$output/ResetWatch.iconset" -o "$output/Reset Watch.app/Conten
 codesign --force --deep --sign - "$output/Reset Watch.app"
 "$output/Reset Watch.app/Contents/MacOS/ResetWatch" --self-test tests/fixtures
 ditto -c -k --sequesterRsrc --keepParent "$output/Reset Watch.app" "$output/ResetWatch-1.2.0-macos-universal.zip"
+zip -j "$output/ResetWatch-1.2.0-macos-universal.zip" LICENSE macos/README.en.md
 shasum -a 256 "$output/ResetWatch-1.2.0-macos-universal.zip" > "$output/SHA256SUMS-macOS.txt"
 lipo -archs "$output/Reset Watch.app/Contents/MacOS/ResetWatch"
 codesign --verify --deep --strict "$output/Reset Watch.app"
