@@ -1,0 +1,497 @@
+{
+  "mode": "model",
+  "updated_at": "2026-12-14T05:41:49.088Z",
+  "probabilities": {
+    "raw_24h": 0.1230315602045873,
+    "raw_48h": 0.23092635560279962,
+    "rounded_24h": 12,
+    "rounded_48h": 23,
+    "model_24h": 12,
+    "model_48h": 23,
+    "baseline_cap_24h": 46,
+    "baseline_cap_48h": 71,
+    "tease_tier": null,
+    "tease_floor_24h": null,
+    "tease_floor_48h": null,
+    "commitment": null,
+    "commitment_floor_percent": null,
+    "signal_percent": null,
+    "range_24h": {
+      "lower": 0.065,
+      "upper": 0.222
+    },
+    "range_48h": {
+      "lower": 0.147,
+      "upper": 0.344
+    }
+  },
+  "signal_score": null,
+  "confidence": "medium",
+  "confidence_note": "Enough recent weighted samples to move beyond low confidence, but still not deep history.",
+  "last_reset_at": "2026-12-12T04:00:02.000Z",
+  "age_days": 2.1,
+  "official_signal": null,
+  "teased_window": null,
+  "time_window": {
+    "start_hour": 3,
+    "end_hour": 6,
+    "label": "3 AM - 6 AM",
+    "timezone": "UTC"
+  },
+  "cadence": {
+    "recent_median_days": 2.6,
+    "recent_sample": 5,
+    "weighted_mean_days": 7.1,
+    "accelerating": true
+  },
+  "tease_signal": null,
+  "tease_card_note": null,
+  "tease_post_age": null,
+  "latest_hint": null,
+  "hint_copy": null,
+  "context": {
+    "window_days": 7,
+    "since": "2026-12-07T05:41:49.088Z",
+    "evidence_ids": [
+      "2131602423676641488",
+      "2131494304573215049"
+    ],
+    "effect": "informational_only",
+    "multiplier": 1,
+    "negative_supported": false,
+    "state": "UNCLEAR",
+    "primary_post": {
+      "id": "2131602423676641488",
+      "at": "2026-12-12T04:09:55.000Z",
+      "url": "https://x.com/thsottiaux/status/2131602423676641488",
+      "quote": "Happy GPT-6.3 Astra day. Reset landed. https://t.co/OX5wriCWkq https://t.co/ShlqcmZSAj",
+      "signal": "UNCLEAR"
+    }
+  },
+  "context_copy": {
+    "en": "Tibo, last 7 days: a related post on Dec 12 — \"Happy GPT-6.3 Astra day. Reset landed. https://t.co/OX5wriCWkq https://t.co/ShlqcmZSAj\" — but no clear direction. Not counted in the number.",
+    "zh": "Tibo 近 7 天：12 月 12 日有一条相关帖——\"Happy GPT-6.3 Astra day. Reset landed. https://t.co/OX5wriCWkq https://t.co/ShlqcmZSAj\"——但看不出方向。未计入概率。",
+    "ja": "Tibo 直近 7 日：12月12日に関連する投稿 —「Happy GPT-6.3 Astra day. Reset landed. https://t.co/OX5wriCWkq https://t.co/ShlqcmZSAj」— ただし方向は不明。確率には含めていません。",
+    "es": "Tibo, últimos 7 días: una publicación relacionada el 12 de dic — \"Happy GPT-6.3 Astra day. Reset landed. https://t.co/OX5wriCWkq https://t.co/ShlqcmZSAj\" — sin dirección clara. No cuenta en el número.",
+    "ko": "Tibo의 최근 7일 · 12월 12일에 관련 글을 올렸습니다. “Happy GPT-6.3 Astra day. Reset landed. https://t.co/OX5wriCWkq https://t.co/ShlqcmZSAj” 의도가 분명하지 않아 확률에 반영하지 않았습니다."
+  },
+  "wait_comparison": {
+    "sample": 8,
+    "wait_days": 2.1,
+    "shorter_share": 0.375,
+    "median_days": 2.5,
+    "mean_days": 8.3,
+    "longest_days": 42.9,
+    "position": "typical",
+    "basis": "recent_completed_intervals",
+    "window_intervals": 8,
+    "sample_end_at": "2026-12-12T04:00:02.000Z"
+  },
+  "wait_copy": {
+    "en": "You have waited 2.1 days; 38% of the latest 8 completed reset intervals were shorter. Typical wait 2.5 days, average 8.3, longest 42.9. Recent history, not a schedule. This historical baseline uses up to 8 completed intervals plus the ongoing wait. Ordinary posts and hints are not extra probability factors. Sample through 2026-12-12 04:00:02 UTC.",
+    "zh": "你已等了 2.1 天；最近 8 个完整重置间隔中，38% 短于当前等待。典型间隔 2.5 天，平均 8.3 天，最长 42.9 天。这是近期历史，不是倒计时。历史基准概率使用最近最多 8 个完整间隔和当前尚未结束的等待时间，普通推文和暗示未作为额外概率因子。样本截至 2026-12-12 04:00:02 UTC。",
+    "ja": "待ち始めて 2.1 日。直近 8 件の完了したリセット間隔の 38% は、現在の待ち時間より短いものでした。典型 2.5 日、平均 8.3 日、最長 42.9 日。直近の記録であり、予定表ではありません。履歴ベースの確率には直近最大 8 件の完了した間隔と現在の未完了の待ち時間を使います。通常の投稿や示唆は追加の確率要因に含めません。サンプルは 2026-12-12 04:00:02 UTC 時点。",
+    "es": "Llevas 2,1 días esperando; el 38 % de los últimos 8 intervalos completos entre reinicios fueron más cortos. Espera típica 2,5 días, media 8,3, la más larga 42,9. Es historia reciente, no un calendario. Esta probabilidad histórica base usa hasta 8 intervalos completos recientes y la espera actual sin terminar. Los mensajes habituales y las insinuaciones no son factores adicionales de probabilidad. Muestra hasta el 2026-12-12 04:00:02 UTC.",
+    "ko": "지금까지 2.1일을 기다렸습니다. 최근 리셋 간격 8개 중 38%가 현재 대기 시간보다 짧았습니다. 중앙값은 2.5일, 평균은 8.3일, 최장은 42.9일입니다. 최근 기록이므로 실제 일정은 달라질 수 있습니다. 기준 확률은 최근에 완료된 구간 최대 8개와 현재 대기 시간으로 계산합니다. 일반 게시물이나 암시는 기준 확률에 추가로 반영하지 않습니다. 2026-12-12 04:00:02 UTC까지의 기록입니다."
+  },
+  "wait_token": {
+    "en": "wait 2.1d · last 8: 38% shorter",
+    "zh": "已等 2.1 天 · 近8次 38%更短",
+    "ja": "待ち2.1日 · 直近8件 38%が短い",
+    "es": "espera 2,1 d · últ. 8: 38% más cortas",
+    "ko": "2.1일 대기 · 최근 8회 중 38%가 더 짧음"
+  },
+  "model_token": null,
+  "range_aria": {
+    "en": {
+      "h24": "Reset chance in the next 24 hours: 12%, range 7–22%",
+      "h48": "Reset chance by 48 hours: 23%, range 15–34%"
+    },
+    "zh": {
+      "h24": "未来 24 小时重置概率：12%，区间 7–22%",
+      "h48": "48 小时内重置概率：23%，区间 15–34%"
+    },
+    "ja": {
+      "h24": "今後 24 時間のリセット確率：12%、範囲 7–22%",
+      "h48": "48 時間以内のリセット確率：23%、範囲 15–34%"
+    },
+    "es": {
+      "h24": "Probabilidad de reset en las próximas 24 horas: 12 %, rango 7–22 %",
+      "h48": "Probabilidad de reset en 48 horas: 23 %, rango 15–34 %"
+    },
+    "ko": {
+      "h24": "향후 24시간 이내 리셋 확률 12%, 범위 7–22%",
+      "h48": "향후 48시간 이내 리셋 확률 23%, 범위 15–34%"
+    }
+  },
+  "milestone_watch": null,
+  "evidence": [
+    {
+      "code": "recent_cadence",
+      "params": {
+        "recent_median_days": 2.6,
+        "recent_sample": 5,
+        "weighted_mean_days": 7.1
+      },
+      "label": "Recent cadence",
+      "detail": "a reset every ~2.6d across the last 5 (weighted mean 7.1d)",
+      "href": "/timeline"
+    },
+    {
+      "code": "last_reset",
+      "params": {
+        "date": "2026-12-12",
+        "age_days": 2.1
+      },
+      "label": "Last reset",
+      "detail": "2026-12-12 (2.1d ago)",
+      "href": "https://x.com/thsottiaux/status/2131494304573215049"
+    },
+    {
+      "code": "status_incident",
+      "params": {
+        "status_name": "Elevated error rates in ChatGPT, Codex",
+        "status_description": "Partial System Degradation"
+      },
+      "label": "OpenAI status",
+      "detail": "Elevated error rates in ChatGPT, Codex",
+      "href": "/radar"
+    },
+    {
+      "code": "common_window",
+      "params": {
+        "window_label": "3 AM - 6 AM",
+        "timezone": "UTC"
+      },
+      "label": "Most common window",
+      "detail": "3 AM - 6 AM in UTC",
+      "href": "/timeline"
+    }
+  ],
+  "model": {
+    "version": "rate-v4",
+    "window_intervals": 8,
+    "half_life_days": 60,
+    "effective_sample_size": 29.9,
+    "base_daily_rate": 0.123
+  },
+  "backtest": {
+    "sample_size": 413,
+    "brier": 0.118,
+    "baseline_brier": 0.119,
+    "rate_v2_brier": 0.119,
+    "better_than_naive": true,
+    "better_than_rate_v2": true,
+    "status": "tracked"
+  },
+  "signal_tier": null,
+  "alert_event_id": null,
+  "latest_alert": {
+    "id": "2131494304573215049",
+    "kind": "reset",
+    "state": "confirmed",
+    "source_at": "2026-12-12T04:00:02.000Z",
+    "summary": "Reset observed by operator; confirmed by Tibo.",
+    "url": "https://x.com/thsottiaux/status/2131494304573215049",
+    "score": null,
+    "window": null,
+    "corrected": true,
+    "confirmation_source": "operator_observed",
+    "observed_at": "2026-12-12T04:00:02.000Z",
+    "observation_message": "Codex reset confirmed\nOur checks show that Codex usage limits reset around 04:00 UTC on Dec 12.\nTibo has now confirmed this reset.\nOfficial announcement: Dec 12 04:09 UTC\nhttps://x.com/thsottiaux/status/2131602423676641488",
+    "confirmed_at": "2026-12-12T04:09:55.000Z",
+    "confirmation_url": "https://x.com/thsottiaux/status/2131602423676641488"
+  },
+  "reset_outlook": {
+    "version": "reset-opportunity-v1",
+    "scope": "global_or_new_banked",
+    "updated_at": "2026-12-14T05:41:49.088Z",
+    "mode": "model",
+    "probabilities": {
+      "raw_24h": 0.1393147376365523,
+      "raw_48h": 0.2592208791503633,
+      "model_24h": 14,
+      "model_48h": 26,
+      "rounded_24h": 14,
+      "rounded_48h": 26,
+      "baseline_cap_24h": 46,
+      "baseline_cap_48h": 71,
+      "commitment_floor_percent": null,
+      "tease_tier": null,
+      "range_24h": {
+        "lower": 0.058,
+        "upper": 0.3
+      },
+      "range_48h": {
+        "lower": 0.138,
+        "upper": 0.433
+      }
+    },
+    "display_signal": null,
+    "last_opportunity": {
+      "id": "round:2131494304573215049",
+      "at": "2026-12-12T04:00:02.000Z",
+      "known_at": "2026-12-12T04:00:02.000Z",
+      "types": [
+        "global"
+      ],
+      "member_ids": [
+        "2131494304573215049"
+      ],
+      "evidence": "accepted_global"
+    },
+    "pace": {
+      "window_intervals": 4,
+      "sample": 4,
+      "completed_days": 29.23027777777778,
+      "waiting_days": 2.070683888888889,
+      "exposure_days": 31.30096166666667,
+      "days": 7.825240416666667,
+      "copy": {
+        "en": {
+          "value": "~7.8d",
+          "chip": "pace ≈ every 7.8d",
+          "hint": "last 4 gaps + waiting",
+          "detail": "Global or new banked reset. Pace = (last 4 completed gaps + ongoing wait) / completed-gap count. Not a schedule."
+        },
+        "zh": {
+          "value": "~7.8d",
+          "chip": "近期节奏 ≈ 每 7.8 天",
+          "hint": "最近 4 个间隔＋当前等待",
+          "detail": "全局或新增存储重置。节奏＝（最近 4 个完整间隔总时长＋当前等待）÷完整间隔数，不是重置日程。"
+        },
+        "ja": {
+          "value": "~7.8d",
+          "chip": "直近ペース 約7.8日ごと",
+          "hint": "直近4区間＋現在の待ち時間",
+          "detail": "全体リセットまたは新規バンク付与。ペース＝（直近4完了区間＋現在の待ち時間）÷完了区間数。予定表ではありません。"
+        },
+        "es": {
+          "value": "~7,8d",
+          "chip": "ritmo ≈ cada 7,8 d",
+          "hint": "últ. 4 intervalos + espera",
+          "detail": "Reinicio global o nueva concesión guardada. Ritmo = (últimos 4 intervalos completos + espera actual) / intervalos completos. No es un calendario."
+        },
+        "ko": {
+          "value": "약 7.8일",
+          "chip": "최근 약 7.8일 간격",
+          "hint": "최근 4개 구간 + 현재 대기 시간",
+          "detail": "전체 리셋과 저장된 리셋 신규 지급을 함께 집계합니다. 평균 간격 = (최근 4개 구간의 총시간 + 현재 대기 시간) / 완료된 구간 수. 실제 일정은 달라질 수 있습니다."
+        }
+      }
+    },
+    "time_window": {
+      "start_hour": 4,
+      "end_hour": 7,
+      "label": "4 AM - 7 AM",
+      "timezone": "UTC",
+      "sample_size": 21
+    },
+    "history_times_utc": [
+      "2026-09-29T18:53:14.000Z",
+      "2026-10-02T21:18:48.000Z",
+      "2026-10-07T03:35:09.000Z",
+      "2026-10-07T23:24:55.000Z",
+      "2026-10-11T04:01:09.000Z",
+      "2026-10-13T05:03:51.000Z",
+      "2026-10-15T06:13:01.000Z",
+      "2026-10-17T20:41:01.000Z",
+      "2026-10-20T06:33:48.000Z",
+      "2026-10-22T17:10:01.000Z",
+      "2026-10-23T17:40:51.000Z",
+      "2026-10-25T06:10:01.000Z",
+      "2026-10-26T06:08:46.000Z",
+      "2026-10-28T06:35:38.000Z",
+      "2026-10-31T19:59:29.000Z",
+      "2026-11-01T22:32:56.000Z",
+      "2026-11-12T22:28:26.000Z",
+      "2026-11-26T06:01:43.000Z",
+      "2026-12-02T04:46:02.000Z",
+      "2026-12-03T07:27:55.000Z",
+      "2026-12-12T04:00:02.000Z"
+    ],
+    "tease_signal": null,
+    "tease_card_note": null,
+    "tease_post_age": null,
+    "model_token": {
+      "en": "model 14% · 26%",
+      "zh": "模型 14% · 26%",
+      "ja": "モデル 14% · 26%",
+      "es": "modelo 14% · 26%",
+      "ko": "모델 14% · 26%"
+    },
+    "wait_comparison": {
+      "sample": 4,
+      "wait_days": 2.1,
+      "shorter_share": 0.25,
+      "median_days": 7.4,
+      "mean_days": 7.3,
+      "longest_days": 13.3,
+      "position": "typical",
+      "window_intervals": 4,
+      "basis": "recent_joint_intervals_plus_wait",
+      "sample_end_at": "2026-12-12T04:00:02.000Z"
+    },
+    "wait_copy": {
+      "en": "You have waited 2.1 days; 25% of the latest 4 completed reset intervals were shorter. Typical wait 7.4 days, average 7.3, longest 13.3. Recent history, not a schedule. This historical baseline uses up to 4 completed intervals plus the ongoing wait. Ordinary posts and hints are not extra probability factors. Sample through 2026-12-12 04:00:02 UTC.",
+      "zh": "你已等了 2.1 天；最近 4 个完整重置间隔中，25% 短于当前等待。典型间隔 7.4 天，平均 7.3 天，最长 13.3 天。这是近期历史，不是倒计时。历史基准概率使用最近最多 4 个完整间隔和当前尚未结束的等待时间，普通推文和暗示未作为额外概率因子。样本截至 2026-12-12 04:00:02 UTC。",
+      "ja": "待ち始めて 2.1 日。直近 4 件の完了したリセット間隔の 25% は、現在の待ち時間より短いものでした。典型 7.4 日、平均 7.3 日、最長 13.3 日。直近の記録であり、予定表ではありません。履歴ベースの確率には直近最大 4 件の完了した間隔と現在の未完了の待ち時間を使います。通常の投稿や示唆は追加の確率要因に含めません。サンプルは 2026-12-12 04:00:02 UTC 時点。",
+      "es": "Llevas 2,1 días esperando; el 25 % de los últimos 4 intervalos completos entre reinicios fueron más cortos. Espera típica 7,4 días, media 7,3, la más larga 13,3. Es historia reciente, no un calendario. Esta probabilidad histórica base usa hasta 4 intervalos completos recientes y la espera actual sin terminar. Los mensajes habituales y las insinuaciones no son factores adicionales de probabilidad. Muestra hasta el 2026-12-12 04:00:02 UTC.",
+      "ko": "지금까지 2.1일을 기다렸습니다. 최근 리셋 간격 4개 중 25%가 현재 대기 시간보다 짧았습니다. 중앙값은 7.4일, 평균은 7.3일, 최장은 13.3일입니다. 최근 기록이므로 실제 일정은 달라질 수 있습니다. 기준 확률은 최근에 완료된 구간 최대 4개와 현재 대기 시간으로 계산합니다. 일반 게시물이나 암시는 기준 확률에 추가로 반영하지 않습니다. 2026-12-12 04:00:02 UTC까지의 기록입니다."
+    },
+    "wait_token": {
+      "en": "wait 2.1d · last 4: 25% shorter",
+      "zh": "已等 2.1 天 · 近4次 25%更短",
+      "ja": "待ち2.1日 · 直近4件 25%が短い",
+      "es": "espera 2,1 d · últ. 4: 25% más cortas",
+      "ko": "2.1일 대기 · 최근 4회 중 25%가 더 짧음"
+    },
+    "range_aria": {
+      "en": {
+        "h24": "Reset chance in the next 24 hours: 14%, range 6–30%",
+        "h48": "Reset chance by 48 hours: 26%, range 14–43%"
+      },
+      "zh": {
+        "h24": "未来 24 小时重置概率：14%，区间 6–30%",
+        "h48": "48 小时内重置概率：26%，区间 14–43%"
+      },
+      "ja": {
+        "h24": "今後 24 時間のリセット確率：14%、範囲 6–30%",
+        "h48": "48 時間以内のリセット確率：26%、範囲 14–43%"
+      },
+      "es": {
+        "h24": "Probabilidad de reset en las próximas 24 horas: 14 %, rango 6–30 %",
+        "h48": "Probabilidad de reset en 48 horas: 26 %, rango 14–43 %"
+      },
+      "ko": {
+        "h24": "향후 24시간 이내 리셋 확률 14%, 범위 6–30%",
+        "h48": "향후 48시간 이내 리셋 확률 26%, 범위 14–43%"
+      }
+    },
+    "copy": {
+      "en": {
+        "baseline": "Historical baseline",
+        "scope": "Global reset or a new banked reset — one combined outlook.",
+        "validation": "Experimental, low confidence. Daily UTC walk-forward scoring evaluates at least one event in each 24h/48h window, using only evidence known at prediction time. Live sample counts and both Brier scores are in /api/forecast → reset_outlook; historical coverage is incomplete."
+      },
+      "zh": {
+        "baseline": "综合历史基准",
+        "scope": "全局重置或新增存储重置，统一计算一份展望。",
+        "validation": "实验性模型，置信度低。按 UTC 每日向前回测，分别评估 24/48 小时内至少发生一次，训练只使用当时已知证据。实时样本数和两组 Brier 分数见 /api/forecast 的 reset_outlook；历史覆盖仍不完整。"
+      },
+      "ja": {
+        "baseline": "統合履歴の基準",
+        "scope": "全体リセット、または新しいバンク済みリセットの統合見通し。",
+        "validation": "実験段階、信頼度は低。UTC日次の時系列検証で24/48時間内に1回以上起きたかを評価し、当時既知の証拠だけを学習します。件数とBrier値は /api/forecast の reset_outlook。履歴の網羅性には限界があります。"
+      },
+      "es": {
+        "baseline": "Base histórica conjunta",
+        "scope": "Reinicio global o un nuevo reinicio guardado: una perspectiva conjunta.",
+        "validation": "Experimental, confianza baja. La evaluación diaria UTC de 24/48 horas usa el resultado de al menos un evento y solo evidencia conocida al predecir. Muestras y Brier están en reset_outlook de /api/forecast. La cobertura histórica es incompleta."
+      },
+      "ko": {
+        "baseline": "과거 기록 기준",
+        "scope": "전체 리셋과 저장된 리셋 신규 지급을 함께 예측합니다.",
+        "validation": "실험 단계로 신뢰도가 낮습니다. 매일 UTC 기준으로 예측 시점까지 확보한 근거만 사용해 이후 24시간과 48시간 안에 한 번이라도 발생했는지 순차 검증합니다. 최신 표본 수와 두 구간의 브라이어 점수(Brier score)는 /api/forecast의 reset_outlook에서 확인할 수 있습니다. 과거 기록에는 누락이 있습니다."
+      }
+    },
+    "confidence": "low",
+    "model": {
+      "version": "joint-rate-v2",
+      "window_intervals": 4,
+      "basis": "recent_joint_intervals_plus_wait",
+      "effective_sample_size": 5,
+      "exposure_days": 31.30096166666667
+    },
+    "backtest": {
+      "h24": {
+        "samples": 67,
+        "positives": 17,
+        "brier": 0.185885,
+        "baseline_brier": 0.194364
+      },
+      "h48": {
+        "samples": 66,
+        "positives": 30,
+        "brier": 0.220959,
+        "baseline_brier": 0.247276
+      },
+      "baseline": "last_8_joint_rate",
+      "evaluation": "daily_utc_walk_forward",
+      "evidence_time_basis": "accepted_confirmation_or_observation_time",
+      "publication_availability_log": "incomplete",
+      "status": "experimental"
+    },
+    "history": {
+      "excluded": [
+        {
+          "id": "2125853628250599730",
+          "reason": "no_verified_new_grant_landing"
+        },
+        {
+          "id": "2125784147889393806",
+          "reason": "no_verified_new_grant_landing"
+        },
+        {
+          "id": "2125299248782778588",
+          "reason": "no_verified_new_grant_landing"
+        },
+        {
+          "id": "2120999993079451919",
+          "reason": "no_verified_new_grant_landing"
+        },
+        {
+          "id": "2102463847714247142",
+          "reason": "no_verified_new_grant_landing"
+        },
+        {
+          "id": "2097752790177370535",
+          "reason": "no_verified_new_grant_landing"
+        },
+        {
+          "id": "2096035437299237298",
+          "reason": "no_verified_new_grant_landing"
+        },
+        {
+          "id": "2095979536043401428",
+          "reason": "no_verified_new_grant_landing"
+        },
+        {
+          "id": "2095651088502591861",
+          "reason": "no_verified_new_grant_landing"
+        }
+      ],
+      "coverage_start": "2026-09-29T18:53:14.000Z",
+      "coverage_end": "2026-12-14T05:41:49.088Z",
+      "coverage": "published_monitoring_era",
+      "gaps": [
+        {
+          "ids": [
+            "2067399435009622521",
+            "2071740419030053227"
+          ],
+          "reason": "global-plus-banked round: accepted global counts once; no independent banked landing time"
+        },
+        {
+          "ids": [
+            "2095651088502591861",
+            "2095979536043401428",
+            "2096035437299237298",
+            "2102463847714247142"
+          ],
+          "reason": "banked announcement or arrival window; independent landing time unavailable"
+        },
+        {
+          "ids": [
+            "2097752790177370535"
+          ],
+          "reason": "make-good for earlier redemption; no verified new platform grant"
+        }
+      ],
+      "sample_size": 21,
+      "global": 15,
+      "banked": 6,
+      "excluded_earlier": 52
+    }
+  }
+}

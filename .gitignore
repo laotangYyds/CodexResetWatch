@@ -1,0 +1,10 @@
+.work/
+data/
+dist/
+*.exe
+*.exe.config
+!src/ResetWatch.exe.config
+*.log
+*.pdb
+.env*
+*.zip

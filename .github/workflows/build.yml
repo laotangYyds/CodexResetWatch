@@ -1,0 +1,24 @@
+name: Windows build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and test
+        shell: powershell
+        run: ./build.ps1 -Stage -Test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ResetWatch-Windows
+          path: |
+            .work/stage/ResetWatch.exe
+            .work/stage/ResetWatch.exe.config
+            LICENSE
+          retention-days: 14
