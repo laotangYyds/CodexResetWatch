@@ -1,12 +1,17 @@
 # Reset Watch
 
-轻量 Windows Codex 重置公告桌面浮标。悬停展开、移开收起，及时看到新的重置公告。
+轻量 Windows / macOS Codex 重置公告桌面浮标。悬停展开、移开收起，及时看到新的重置公告。
 
 [下载便携版](https://github.com/laotangYyds/CodexResetWatch/releases/latest) · [English](README.en.md) · [使用说明](docs/USER_GUIDE.md)
 
 ![Reset Watch](assets/preview.png)
 
 ## 立即使用
+
+| 平台 | 下载 |
+| --- | --- |
+| Windows 10 / 11 | [Windows 便携版](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.1.0/ResetWatch-1.1.0-windows-portable.zip) |
+| macOS 12+，Intel / Apple Silicon | [Mac 通用版](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.2.0/ResetWatch-1.2.0-macos-universal.zip) · [安装说明](macos/README.md) |
 
 从仓库 Releases 下载 Windows 便携包，解压到有写入权限的目录，双击 ResetWatch.exe。需要 Windows 10/11 与 .NET Framework 4.8。配置和缓存保存在程序旁的 data 文件夹，升级时保留该文件夹。
 
@@ -34,6 +39,12 @@
 | 云白 | 星夜 | 青岚 |
 | --- | --- | --- |
 | ![云白](assets/theme-0.png) | ![星夜](assets/theme-1.png) | ![青岚](assets/theme-2.png) |
+
+## macOS 原生界面
+
+| 云白 | 星夜 | 青岚 |
+| --- | --- | --- |
+| ![Mac 云白](assets/macos-theme-0.png) | ![Mac 星夜](assets/macos-theme-1.png) | ![Mac 青岚](assets/macos-theme-2.png) |
 
 ## 参与改进
 

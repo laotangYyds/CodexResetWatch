@@ -8,3 +8,5 @@ dist/
 *.pdb
 .env*
 *.zip
+.DS_Store
+*.dmg

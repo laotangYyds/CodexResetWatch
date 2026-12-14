@@ -1,12 +1,17 @@
 # Reset Watch
 
-A lightweight Windows desktop widget for Codex reset announcements. Hover to expand, move away to collapse, and get notified when a new reset is announced.
+A lightweight Windows and macOS desktop widget for Codex reset announcements. Hover to expand, move away to collapse, and get notified when a new reset is announced.
 
 [Download for Windows](https://github.com/laotangYyds/CodexResetWatch/releases/latest) · [简体中文](README.md) · [User guide](docs/USER_GUIDE.en.md)
 
 ![Reset Watch](assets/preview.png)
 
 ## Get started
+
+| Platform | Download |
+| --- | --- |
+| Windows 10 / 11 | [Windows portable](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.1.0/ResetWatch-1.1.0-windows-portable.zip) |
+| macOS 12+, Intel / Apple Silicon | [Mac universal](https://github.com/laotangYyds/CodexResetWatch/releases/download/v1.2.0/ResetWatch-1.2.0-macos-universal.zip) · [Installation](macos/README.en.md) |
 
 Download the Windows portable ZIP from Releases, extract it to a writable folder and run ResetWatch.exe. Requires Windows 10/11 and .NET Framework 4.8. Keep the data folder when upgrading.
 
@@ -34,6 +39,12 @@ The executable is written to .work/stage/ResetWatch.exe. The project uses the Wi
 | Light | Night | Mint |
 | --- | --- | --- |
 | ![Light](assets/theme-0.png) | ![Night](assets/theme-1.png) | ![Mint](assets/theme-2.png) |
+
+## Native macOS UI
+
+| Light | Night | Mint |
+| --- | --- | --- |
+| ![Mac Light](assets/macos-theme-0.png) | ![Mac Night](assets/macos-theme-1.png) | ![Mac Mint](assets/macos-theme-2.png) |
 
 ## Contribute
 
