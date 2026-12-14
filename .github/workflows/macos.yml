@@ -1,0 +1,33 @@
+name: macOS universal build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'macos/**'
+      - 'tests/fixtures/**'
+      - 'assets/logo.png'
+      - '.github/workflows/macos.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build universal application and test
+        run: bash macos/build.sh
+      - name: Render native themes
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          subprocess.run([".work/macos/Reset Watch.app/Contents/MacOS/ResetWatch", "--render", ".work/macos/previews", "tests/fixtures"], check=True, timeout=60)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ResetWatch-macOS
+          path: |
+            .work/macos/ResetWatch-1.2.0-macos-universal.zip
+            .work/macos/SHA256SUMS-macOS.txt
+            .work/macos/previews/
+          retention-days: 14
