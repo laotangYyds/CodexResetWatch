@@ -12,6 +12,8 @@ Download the Windows portable ZIP from Releases, extract it to a writable folder
 
 No OpenAI account login is required. The first check establishes a baseline. Subsequent new announcements and confirmations trigger notifications.
 
+Drag the widget to the right or bottom edge to tuck it away, or choose an edge under Settings → Widget appearance. Hover to restore it. Toolbar icons include hover labels, and the refresh icon spins during network requests.
+
 ## Features
 
 - Hover-to-expand desktop widget with dragging and always-on-top support.

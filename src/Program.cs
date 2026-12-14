@@ -238,6 +238,13 @@ namespace ResetWatch
             }
             style.DropDownOpening+=delegate{for(int i=0;i<3;i++)((ToolStripMenuItem)style.DropDownItems[i]).Checked=i==(Prefs.Sunrise?2:Prefs.Orbit?1:0);};
             badge.DropDownItems.Add(style);
+            var edgeMenu=new ToolStripMenuItem("贴边收起");
+            for(int i=0;i<3;i++){
+                int side=i;var item=new ToolStripMenuItem(new[]{"取消贴边","屏幕右侧","屏幕底部"}[i]);
+                item.Click+=delegate{Widget.DockTo(side);};edgeMenu.DropDownItems.Add(item);
+            }
+            edgeMenu.DropDownOpening+=delegate{for(int i=0;i<3;i++)((ToolStripMenuItem)edgeMenu.DropDownItems[i]).Checked=Prefs.Edge==i;};
+            badge.DropDownItems.Add(edgeMenu);
             foreach(bool size in new[]{true,false}){
                 bool scale=size;var options=new ToolStripMenuItem(scale?"显示大小":"不透明度");
                 foreach(int n in scale?new[]{100,125,150}:new[]{100,90,80,70,60}){
@@ -325,6 +332,7 @@ namespace ResetWatch
         }
         public void ShowDetails()
         {
+            Widget.ExpandDock();
             if (Details.IsDisposed) Details = new DetailWindow(this);
             if(Details.ShowingStats)Details.ShowStats(false);if(State.Unread.Count>0)Details.ScrollFirst();Details.Open(false);
         }

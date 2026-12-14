@@ -95,9 +95,29 @@ namespace ResetWatch {
         public ActionButton(string label,EventHandler action){
             Text=label;Click+=action;Cursor=Cursors.Hand;FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;
             Font=new Font("Microsoft YaHei UI",9.5f);DoubleBuffered=true;
+            spinTimer.Tick+=delegate{angle=(angle+12)%360;Invalidate();};
+            VisibleChanged+=delegate{if(spinning&&Visible)spinTimer.Start();else spinTimer.Stop();};
         }
         public void Theme(Palette palette,bool selected){p=palette;active=selected;Invalidate();}
         public int Glyph;
+        public bool Dimmed;
+        readonly Timer spinTimer=new Timer{Interval=33};
+        bool spinning;
+        float angle;
+        public bool Spinning{
+            get{return spinning;}
+            set{
+                if(spinning==value)return;
+                spinning=value;
+                if(value&&Visible)spinTimer.Start();else spinTimer.Stop();
+                if(!value)angle=0;
+                Invalidate();
+            }
+        }
+        protected override void Dispose(bool disposing){
+            if(disposing)spinTimer.Dispose();
+            base.Dispose(disposing);
+        }
         // 底栏图形使用逻辑像素，在当前显示器分辨率下绘制。
         void DrawSymbol(Graphics g,Color color){
             using(var pen=new Pen(color,1.8f){StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round}){
@@ -135,12 +155,12 @@ namespace ResetWatch {
             var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent.BackColor);
             bool over=Enabled&&ClientRectangle.Contains(PointToClient(Cursor.Position));
             float k=Brand.Scale(this)*(Parent is DetailWindow?1.10f:1f);
-            var ink=!Enabled?p.Muted:active||over?p.Accent:p.Text;
+            var ink=!Enabled||Dimmed?p.Muted:spinning||active||over?p.Accent:p.Text;
             var bounds=ClientRectangle;
             bool dock=Glyph>=1&&Glyph<=5||Glyph==9||Glyph==10;
             if(dock){
                 bool night=p.Bg.GetBrightness()<0.4f;
-                if(Enabled&&!over&&!active){
+                if(Enabled&&!Dimmed&&!over&&!active){
                     if(Glyph==3)ink=Palette.C(night?0xffbe75:0xc46713);
                     if(Glyph==4)ink=Palette.C(night?0x6ce2b7:0x088464);
                     if(Glyph==5)ink=Palette.C(night?0xbdaaff:0x6655d6);
@@ -148,6 +168,7 @@ namespace ResetWatch {
                 if(over)Brand.Fill(g,Capture?p.Line:p.Soft,3*k,2*k,Width-6*k,Height-4*k,10*k);
                 var state=g.Save();float unit=k*1.08f;
                 g.TranslateTransform(Width/2-10*unit,Height/2-11*unit);g.ScaleTransform(unit,unit);
+                if(Glyph==2&&spinning){g.TranslateTransform(10,10);g.RotateTransform(angle);g.TranslateTransform(-10,-10);}
                 DrawSymbol(g,ink);g.Restore(state);
                 if(active)Brand.Fill(g,p.Accent,Width/2-10*k,Height-3*k,20*k,2.5f*k,1.25f*k);
             }else{
@@ -163,7 +184,9 @@ namespace ResetWatch {
         readonly WatchApp app;
         readonly Timer timer=new Timer{Interval=30};
         Point down,start;bool moving;
-        int outside;long transitUntil;
+        int outside,edgeIdle;long transitUntil;
+        bool tucked;
+        public bool Docked {get{return tucked;}}
         public DesktopWidget(WatchApp a){
             app=a;Text=L.T("Codex 重置动态");Icon=Brand.Icon(false);StartPosition=FormStartPosition.Manual;FormBorderStyle=FormBorderStyle.None;
             ShowInTaskbar=false;AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;ContextMenuStrip=a.Menu;Cursor=Cursors.Hand;
@@ -184,16 +207,37 @@ namespace ResetWatch {
             };
             MouseUp+=delegate(object s,MouseEventArgs e){
                 if(e.Button!=MouseButtons.Left)return;Capture=false;
-                if(moving){UpdateState();Clamp();a.Prefs.X=Left;a.Prefs.Y=Top;a.SavePreferences();moving=false;}timer.Start();
+                if(moving){
+                    moving=false;app.Prefs.Edge=0;UpdateState();Clamp();
+                    var area=Screen.FromControl(this).WorkingArea;
+                    int side=area.Right-Right<=Px(24)?1:area.Bottom-Bottom<=Px(24)?2:0;
+                    app.Prefs.X=Left;app.Prefs.Y=Top;DockTo(side);
+                }timer.Start();
             };
             VisibleChanged+=delegate{if(!Visible&&app.Details!=null&&app.Details.Floating)app.Details.Hide();};
             FormClosing+=delegate(object s,FormClosingEventArgs e){if(!a.Quitting){e.Cancel=true;Hide();}};
         }
         protected override bool ShowWithoutActivation{get{return true;}}
         int Px(int v){return (int)Math.Round(v*Brand.Scale(this));}
+        // 保存完整浮标的位置，收起时只在工作区内显示小标签。
+        public void DockTo(int edge){
+            ExpandDock();app.Prefs.Edge=Math.Max(0,Math.Min(2,edge));
+            UpdateState();app.Prefs.X=Left;app.Prefs.Y=Top;app.SavePreferences();
+            edgeIdle=0;timer.Start();
+        }
+        public void ExpandDock(){
+            if(!tucked)return;
+            tucked=false;edgeIdle=0;UpdateState();
+        }
+        bool DockIdle(){
+            if(app.Prefs.Edge==0)return false;
+            if(tucked)return true;
+            if(++edgeIdle<24)return true;
+            tucked=true;UpdateState();return true;
+        }
         // 通过托盘等外部入口打开时，允许指针先抵达面板。
         public void FollowPointer(bool external){
-            outside=0;transitUntil=external?DateTime.UtcNow.AddMilliseconds(1500).Ticks:0;
+            outside=edgeIdle=0;transitUntil=external?DateTime.UtcNow.AddMilliseconds(1500).Ticks:0;
             timer.Start();
         }
         // 两个窗口之间保留可穿越的短距离。
@@ -202,16 +246,17 @@ namespace ResetWatch {
             var d=app.Details;
             if(Capture||moving||(app.Menu.Visible||app.Settings.Visible)||d.ZoneOpen){outside=0;return true;}
             if(Visible&&Bounds.Contains(point)){
-                outside=0;
+                outside=edgeIdle=0;ExpandDock();
                 transitUntil=0;if(!d.Visible)d.Open(true);
                 return true;
             }
-            if(!d.Visible||!d.Floating)return false;
+            if(!d.Visible)return DockIdle();
+            edgeIdle=0;if(!d.Floating)return true;
             // 沿相邻边建立短通道，鼠标可停在两个圆角之间。
             var bridge=Visible?Rectangle.Intersect(Rectangle.Inflate(Bounds,Px(8),Px(8)),Rectangle.Inflate(d.Bounds,Px(8),Px(8))):Rectangle.Empty;
             if(d.Bounds.Contains(point)||bridge.Contains(point)){outside=0;transitUntil=0;}
             else if(DateTime.UtcNow.Ticks<transitUntil||Control.MouseButtons==MouseButtons.Left)outside=0;
-            else if(++outside>=4){d.Hide();outside=0;return false;}
+            else if(++outside>=4){d.Hide();outside=0;return app.Prefs.Edge!=0;}
             return true;
         }
         void Clamp(){
@@ -220,7 +265,12 @@ namespace ResetWatch {
         public void UpdateState(){
             TopMost=app.Prefs.Topmost;
             float factor=Brand.Scale(this)*app.Prefs.Scale/100f;
-            Size=new Size((int)Math.Round(126*factor),(int)Math.Round(52*factor));Clamp();
+            Size=tucked?(app.Prefs.Edge==1?new Size(Px(12),Px(44)):new Size(Px(54),Px(12))):new Size((int)Math.Round(126*factor),(int)Math.Round(52*factor));
+            if(app.Prefs.Edge!=0){
+                var area=Screen.FromPoint(new Point(app.Prefs.X<0?Left:app.Prefs.X,app.Prefs.Y<0?Top:app.Prefs.Y)).WorkingArea;
+                Location=app.Prefs.Edge==1?new Point(area.Right-Width,app.Prefs.Y<0?Top:app.Prefs.Y):new Point(app.Prefs.X<0?Left:app.Prefs.X,area.Bottom-Height);
+            }
+            Clamp();
             BackColor=Palette.For(app.Prefs.Theme).Bg;Present();
         }
         protected override void OnPaint(PaintEventArgs e){
@@ -247,6 +297,20 @@ namespace ResetWatch {
         }
         public Bitmap RenderBadge(){
             var result=new Bitmap(Width,Height,PixelFormat.Format32bppPArgb);
+            if(tucked){
+                using(var g=Graphics.FromImage(result)){
+                    var p=Palette.For(app.Prefs.Theme);float k=Brand.Scale(this);
+                    g.SmoothingMode=SmoothingMode.AntiAlias;
+                    Brand.Fill(g,p.Bg,.5f,.5f,Width-1,Height-1,Math.Min(Width,Height)/2f);
+                    using(var outline=new Pen(p.Line,k))using(var path=Brand.Round(k/2,k/2,Width-k,Height-k,Math.Min(Width,Height)/2f))g.DrawPath(outline,path);
+                    using(var pen=new Pen(app.State.Unread.Count>0?p.Alert:p.Accent,2*k){StartCap=LineCap.Round,EndCap=LineCap.Round}){
+                        float cx=Width/2f,cy=Height/2f;
+                        if(app.Prefs.Edge==1)g.DrawLines(pen,new[]{new PointF(cx+2*k,cy-5*k),new PointF(cx-2*k,cy),new PointF(cx+2*k,cy+5*k)});
+                        else g.DrawLines(pen,new[]{new PointF(cx-5*k,cy+2*k),new PointF(cx,cy-2*k),new PointF(cx+5*k,cy+2*k)});
+                    }
+                }
+                return result;
+            }
             using(var big=new Bitmap(Width*3,Height*3,PixelFormat.Format32bppPArgb)){
                 using(var g=Graphics.FromImage(big)){
                     g.ScaleTransform(big.Width/126f,big.Height/52f);g.SmoothingMode=SmoothingMode.AntiAlias;
@@ -372,7 +436,7 @@ namespace ResetWatch {
         }
         readonly ActionButton[] themes=new ActionButton[3];
         readonly ActionButton refresh,openSite,markRead,close,language,settings,home;
-        readonly ToolTip tip=new ToolTip();
+        readonly ToolTip tip=new ToolTip{ShowAlways=true,InitialDelay=250,ReshowDelay=100,AutoPopDelay=6000};
         string rendered="";
         public bool Floating;
         int w,h,top,left;Size lastShape;
@@ -418,6 +482,14 @@ namespace ResetWatch {
             history.Glyph=1;refresh.Glyph=2;openSite.Glyph=3;markRead.Glyph=4;language.Glyph=5;
             close.Glyph=6;zone.Glyph=7;
             foreach(var tab in themes)tab.Glyph=8;
+            // 浮窗不会激活，主动显示提示以支持悬停与键盘访问。
+            foreach(var b in Controls.OfType<ActionButton>()){
+                b.MouseEnter+=delegate{ShowHint(b);};
+                b.MouseLeave+=delegate{tip.Hide(b);};
+                b.GotFocus+=delegate{if(!Floating)ShowHint(b);};
+                b.LostFocus+=delegate{tip.Hide(b);};
+            }
+            VisibleChanged+=delegate{if(!Visible)tip.RemoveAll();else UpdateData();};
             FormClosing+=delegate(object s,FormClosingEventArgs e){if(!a.Quitting){e.Cancel=true;Hide();}};
             KeyDown+=async delegate(object s,KeyEventArgs e){if(e.KeyCode==Keys.Escape){if(ShowingStats)ShowStats(false);else Hide();}
                 if(e.KeyCode==Keys.PageDown||e.KeyCode==Keys.PageUp){rail.MoveTo(rail.Value+(e.KeyCode==Keys.PageDown?1:-1)*viewport.Height);e.Handled=true;}if(e.Control&&e.KeyCode==Keys.R)await a.RefreshData(false);};
@@ -503,15 +575,21 @@ namespace ResetWatch {
             }
             }finally{changing=false;newsPanel.ResumeLayout(true);ResumeLayout(true);Invalidate(true);if(Visible){Update();}}
         }
+        void ShowHint(ActionButton button){
+            string label=tip.GetToolTip(button);
+            if(label.Length>0)tip.Show(label,button,new Point(button.Width/2,-Px(31)),6000);
+        }
         public void ScrollFirst(){rail.MoveTo(0);}
         public void UpdateData(){
             var s=app.Current;
-            markRead.Enabled=app.State.Unread.Count>0;refresh.Enabled=!app.Busy;refresh.Text=app.Busy?L.T("检查中"):L.T("刷新");
+            markRead.Dimmed=app.State.Unread.Count==0;markRead.Enabled=true;refresh.Enabled=true;refresh.Spinning=app.Busy;refresh.Text=app.Busy?L.T("检查中"):L.T("刷新");
             foreach(var b in new[]{refresh,openSite,markRead,settings,home,history}){
                 b.AccessibleName=b.Text;tip.SetToolTip(b,b.Text);
             }
             tip.SetToolTip(language,L.English?"切换为简体中文":"Switch to English");
-            tip.SetToolTip(history,history.Text+"\n"+L.T("综合概率包含全球重置或新发放的额外重置额度。近期平均间隔包含当前等待时间。"));
+            tip.SetToolTip(history,history.Text);
+            foreach(var b in themes)tip.SetToolTip(b,b.Text);
+            tip.SetToolTip(close,L.T("关闭"));tip.SetToolTip(zone,L.T("显示时区"));
             UpdateClock();
             status.BackColor=source.BackColor=BackColor;
             source.AccessibleName=L.T("查看数据来源")+" · "+Credit;
@@ -519,7 +597,7 @@ namespace ResetWatch {
             if(app.LastError.Length>0)detail+="\n"+L.T(app.LastError);
             status.AccessibleDescription=source.AccessibleDescription=detail;
             tip.SetToolTip(status,detail);tip.SetToolTip(source,L.T("查看数据来源")+"\n"+detail);
-            tip.SetToolTip(refresh,refresh.Text+"\n"+(s==null?L.T("等待同步"):L.T("最近同步 ")+Data.Display(s.LastSuccess)+L.T("\n网站更新 ")+Data.Display(s.Updated))+"  "+Data.Zone(Data.Offset)+"\n"+L.T(app.LastError));
+            tip.SetToolTip(refresh,refresh.Text);
             string key=app.Prefs.Theme+":"+string.Join("|",app.State.Visible(s).Select(n=>n.Stamp))+":"+string.Join("|",app.State.Unread.Select(n=>n.Key));
             if(key!=rendered){rendered=key;BuildNews();Arrange();}
             Invalidate();

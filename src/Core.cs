@@ -260,6 +260,7 @@ namespace ResetWatch
         public int Scale=100,Alpha=100;
         public bool Orbit,English,Sunrise;
         public int OffsetMinutes = 480;
+        public int Edge;
         public int Theme, X = -1, Y = -1;
         public bool Topmost = true, Sound = true;
     }
