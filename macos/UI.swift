@@ -96,7 +96,7 @@ struct RefreshControl: View {
     func rebuildCalendar() {
         calendarRebuilds += 1
         var calendar=Calendar(identifier:.gregorian)
-        calendar.timeZone=TimeZone(secondsFromGMT:offset*60) ?? .gmt
+        calendar.timeZone=TimeZone(secondsFromGMT:offset*60) ?? TimeZone(secondsFromGMT:0)!
         var values=[Date:Int]()
         for e in snapshot?.events ?? [] where !e.preview {
             if let stamp=date(!e.effective.isEmpty ? e.effective : !e.observed.isEmpty ? e.observed : e.at) {

@@ -178,7 +178,7 @@ final class FloatingPanel: NSPanel {
         guard Date()>grace else { return }
         if leaveSince==nil { leaveSince=Date() }
         let idle=Date().timeIntervalSince(leaveSince!)
-        if idle>0.15 { panel.orderOut(nil) }
+        if idle>0.15 && panel.isVisible { panel.orderOut(nil) }
         if idle>0.85,edge != 0,!tucked,badge.isVisible { tucked=true;appearance() }
     }
     func statusMenu() -> NSMenu {
